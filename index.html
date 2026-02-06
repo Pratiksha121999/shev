@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do You Love Me?</title>
+<style>
+  body {
+    margin:0; padding:0; font-family: Arial, sans-serif;
+    height:100vh; display:flex; justify-content:center; align-items:center;
+    background: #ffe4e1;
+  }
+
+  #popup {
+    position:absolute; text-align:center;
+    background: rgba(255,255,255,0.95);
+    padding:30px; border-radius:20px;
+    box-shadow:0 0 20px pink;
+    z-index:10;
+  }
+
+  button {
+    margin:10px; padding:10px 20px; font-size:1.2em;
+    border:none; border-radius:10px; cursor:pointer;
+  }
+
+  #yes { background-color:#ff69b4; color:white; }
+  #no { background-color:#ccc; color:black; position:relative; }
+
+  #love-container {
+    display:none; width:100%; height:100%;
+    position:absolute; top:0; left:0;
+    justify-content:flex-start; align-items:center; flex-direction:column;
+    pointer-events:none;
+    background: url('your-cartoon.gif') no-repeat center top/contain;
+  }
+
+  #typing {
+    font-size:4em; color:white; text-shadow:0 0 20px #ff69b4,0 0 30px #ff1493;
+    margin-top:50px; opacity:0;
+  }
+
+  .heart {
+    position:absolute; width:30px; height:30px;
+    background:red; transform:rotate(-45deg);
+    animation-name:floatUp; animation-timing-function:linear;
+    animation-iteration-count:infinite;
+  }
+  .heart::before, .heart::after {
+    content:""; position:absolute; width:30px; height:30px;
+    background:red; border-radius:50%;
+  }
+  .heart::before { top:-15px; left:0; }
+  .heart::after { top:0; left:15px; }
+
+  @keyframes floatUp {
+    0% { transform:translateY(100vh) rotate(-45deg) scale(1); opacity:1; }
+    50% { transform:translateY(50vh) rotate(-45deg) scale(1.2); }
+    100% { transform:translateY(-100px) rotate(-45deg) scale(1); opacity:0; }
+  }
+
+  .sparkle {
+    position:absolute; width:5px; height:5px;
+    background:yellow; border-radius:50%;
+    opacity:0.8; animation-name:sparkleMove; animation-iteration-count:infinite;
+  }
+  @keyframes sparkleMove {
+    0% { transform:translateY(100vh) translateX(0); opacity:1; }
+    100% { transform:translateY(-50px) translateX(50px); opacity:0; }
+  }
+
+  .cloud {
+    position:absolute; top:10%; width:150px; height:80px;
+    background:#fff; border-radius:50%; opacity:0.7;
+    animation:moveClouds linear infinite;
+  }
+  .cloud::before, .cloud::after { content:''; position:absolute; background:#fff; width:100px; height:80px; border-radius:50%; }
+  .cloud::before { top:-20px; left:20px; }
+  .cloud::after { top:-10px; left:60px; }
+
+  @keyframes moveClouds { 0% { left:-200px; } 100% { left:110%; } }
+</style>
+</head>
+<body>
+
+<div id="popup">
+  <h2 id="popup-text">Do you love me?</h2>
+  <button id="yes">Yes 💖</button>
+  <button id="no">No ❌</button>
+</div>
+
+<div id="love-container">
+  <h1 id="typing"></h1>
+  <audio id="bg-music" src="your-music.mp3" autoplay loop></audio>
+</div>
+
+<script>
+const noBtn = document.getElementById('no');
+const yesBtn = document.getElementById('yes');
+const popup = document.getElementById('popup');
+const loveContainer = document.getElementById('love-container');
+const body = document.body;
+const popupText = document.getElementById('popup-text');
+const typing = document.getElementById('typing');
+
+let noClickedOnce = false;
+
+function moveNoButton() {
+  const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+  const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+  noBtn.style.position = 'absolute';
+  noBtn.style.left = x + 'px';
+  noBtn.style.top = y + 'px';
+}
+
+// First time No click → text change + buttons appear
+noBtn.addEventListener('click', () => {
+  if(!noClickedOnce){
+    popupText.textContent = "Please think again 💖";
+    noClickedOnce = true;
+    moveNoButton();
+  }
+});
+
+// Hover effect for No button after first click
+noBtn.addEventListener('mouseenter', () => {
+  if(noClickedOnce) moveNoButton();
+});
+
+// Yes button click → show animation
+yesBtn.addEventListener('click', () => {
+  popup.style.display = 'none';
+  loveContainer.style.display = 'flex';
+
+  // Typing effect
+  const text = "Love You 💖 Shevdu";
+  let i=0; typing.style.opacity=1;
+  function typeWriter(){ 
+    if(i<text.length){ 
+      typing.innerHTML+=text.charAt(i); 
+      i++; 
+      setTimeout(typeWriter,150); 
+    } 
+  }
+  typeWriter();
+
+  // Hearts
+  for(let i=0;i<30;i++){
+    let heart = document.createElement('div');
+    heart.className='heart';
+    heart.style.left=Math.random()*100+'vw';
+    heart.style.animationDuration=(3+Math.random()*5)+'s';
+    heart.style.width=heart.style.height=(20+Math.random()*25)+'px';
+    body.appendChild(heart);
+  }
+
+  // Sparkles
+  for(let i=0;i<20;i++){
+    let sparkle=document.createElement('div');
+    sparkle.className='sparkle';
+    sparkle.style.left=Math.random()*100+'vw';
+    sparkle.style.animationDuration=(2+Math.random()*4)+'s';
+    body.appendChild(sparkle);
+  }
+
+  // Clouds
+  for(let i=0;i<3;i++){
+    let cloud=document.createElement('div');
+    cloud.className='cloud';
+    cloud.style.top=(10+i*20)+'%';
+    cloud.style.animationDuration=(30+i*10)+'s';
+    body.appendChild(cloud);
+  }
+
+  // Music
+  const music=document.getElementById('bg-music'); 
+  music.volume=0.3;
+});
+</script>
+
+</body>
+</html>
